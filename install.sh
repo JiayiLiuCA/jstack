@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # 把 jstack 的副本装进一个项目，或把项目里的副本更新到这份仓库的当前版本。
 # 用法：bash install.sh <项目目录> [--force]
+# 只做原样复制，不读项目。由装 jstack 的会话照 INSTALL.md 调用，更新时由 /setup-jstack 调用。
 #
-# 会写：<项目>/.claude/skills/{feature,progress,backlog,setup-jstack,pickup}/、<项目>/.claude/jstack/
+# 会写：<项目>/.claude/skills/{feature,progress,roadmap,setup-jstack,pickup}/、<项目>/.claude/jstack/
 # 不碰：<项目>/.claude/jstack-profile.md、<项目>/.claude/jstack.conf（项目自己的配置）
-# 另外在主检出下建不进 git 的 .jstack/（plan、功能清单、证据），并记下这份仓库的位置。
+# 另外在主检出下建不进 git 的 .jstack/（plan、证据），并记下这份仓库的位置。roadmap 不在这里，在分支 jstack-roadmap 上。
 set -euo pipefail
 
 [ $# -ge 1 ] || { echo "用法：bash install.sh <项目目录> [--force]" >&2; exit 2; }
@@ -13,7 +14,7 @@ src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 proj="$(cd "$1" && git rev-parse --show-toplevel)" || { echo "不是 git 仓库：$1" >&2; exit 2; }
 [ "$proj" != "$src" ] || { echo "不能装进 jstack 自己的仓库" >&2; exit 2; }
 
-skills="feature progress backlog setup-jstack pickup"
+skills="feature progress roadmap setup-jstack pickup"
 targets=".claude/jstack"
 for s in $skills; do targets="$targets .claude/skills/$s"; done
 
@@ -42,16 +43,15 @@ printf '%s\n' "$version" > "$proj/.claude/jstack/VERSION"
 main_checkout="$(dirname "$(git -C "$proj" rev-parse --path-format=absolute --git-common-dir)")"
 state="$main_checkout/.jstack"
 mkdir -p "$state/plans/done" "$state/evidence"
-[ -e "$state/backlog.md" ] || printf '# 功能清单\n\n' > "$state/backlog.md"
 printf '%s\n' "$src" > "$state/source"
 
 if ! grep -qxF '.jstack/' "$proj/.gitignore" 2>/dev/null; then
-  printf '\n# jstack 的工作状态：plan、功能清单、证据\n.jstack/\n' >> "$proj/.gitignore"
+  printf '\n# jstack 的工作状态：plan、证据\n.jstack/\n' >> "$proj/.gitignore"
 fi
 
 echo "jstack $version 已装进 $proj"
 if [ -e "$proj/.claude/jstack-profile.md" ]; then
   echo "这个项目已有 .claude/jstack-profile.md，没有动它。检查 git diff 后提交即可。"
 else
-  echo "下一步：在这个项目里开一个会话，运行 /setup-jstack。"
+  echo "下一步：读 $proj/.claude/skills/setup-jstack/SKILL.md，做「准备」一节。"
 fi

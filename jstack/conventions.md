@@ -9,7 +9,8 @@ planner、owner、builder、verifier 都照这份做。各角色自己的步骤�
 ## 路径
 
 - `<主检出>`：`dirname "$(git rev-parse --path-format=absolute --git-common-dir)"`。在任何代码副本（worktree）里算出来都是同一个目录。
-- `<状态目录>`：`<主检出>/.jstack`，不进 git。里面是 `plans/<需求 slug>.md`、`plans/done/`、`backlog.md`、`evidence/<需求 slug>/<块 slug>/`。
+- `<状态目录>`：`<主检出>/.jstack`，不进 git。里面是 `plans/<需求 slug>.md`、`plans/done/`、`evidence/<需求 slug>/<块 slug>/`。
+- roadmap：git 分支 `jstack-roadmap`，不检出到任何工作树，不进 main。读写只通过 `.claude/jstack/scripts/jstack-roadmap.sh`，格式与做法见 `.claude/skills/roadmap/SKILL.md`。
 - 流程文件：仓库里的 `.claude/jstack/`（本文件所在目录）。项目自己的配置：`.claude/jstack-profile.md` 与 `.claude/jstack.conf`。
 - 分支：`jstack/<需求 slug>/<块 slug>`，从 `origin/main` 开（没有 remote 时从本地 `main`）。slug 用小写字母、数字、连字符。
 
@@ -27,7 +28,7 @@ planner、owner、builder、verifier 都照这份做。各角色自己的步骤�
 ## 提问（只有 planner 问）
 
 - 只问会改变用户能感觉到的东西的事：做什么、不做什么、界面和操作，以及影响速度、能否离线、花不花钱或要不要开第三方账号、数据存在哪或发给谁的技术选择。
-- plan 或 backlog 里写过的、用户以前定过的、产品里已有先例的不问。
+- plan 或 roadmap 里写过的、用户以前定过的、产品里已有先例的不问。
 - 一次问完。每题给推荐，每个选项写清对用户的影响：多了什么、少了什么、代价多大。不给只有实现差异的选项。
 - owner、builder、verifier 不向用户提产品问题，按「谁定什么」处理。
 
@@ -61,7 +62,7 @@ owner、builder、verifier 做完一步就接着下一步，不问要不要继�
 
 ## 样稿
 
-没有先例的新界面，planner 在写 plan 之前出样稿：HTML 画，两三个方案并排，用项目设计稿目录里的样式数值和组件，让样稿看起来和真实产品一致。样稿是用完即弃的，放在 `<状态目录>` 下，不进代码。
+没有先例的新界面，planner 在写 plan 之前出样稿：HTML 画，两三个方案并排，用项目设计稿目录里的样式数值和组件，让样稿看起来和真实产品一致。样稿自带样式，不引用外面的文件。放在 `<状态目录>` 下，不进代码；用户挑中的那一份在需求做完时存进 roadmap，没挑中的用完即弃。
 
 ## 公用样式
 
