@@ -47,6 +47,7 @@ has "merge commit 带标签" "$(main_of t1 log -1 --format=%B main)" "jstack: �
 eq "第一父提交是原来的 main" "$(main_of t1 log -1 --format=%s main^1)" base
 eq "主检出跟上了" "$(cat "$tmp/t1/root/a.txt")" changed
 eq "锁的持有人记录已清掉" "$( [ -e "$tmp/t1/root/.git/jstack-merge.holder" ] && echo 有 || echo 无 )" 无
+eq "代码副本里留下合并记号，第一行是分支名" "$(head -n1 "$(git -C "$tmp/t1/blk" rev-parse --absolute-git-dir)/jstack-merged" 2>/dev/null)" blk
 
 echo "2 有冲突"
 setup t2 remote; block t2 blk a.txt mine

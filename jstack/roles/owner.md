@@ -82,7 +82,7 @@ plan：<绝对路径>，块：<块名>
 | `CHECK_FAILED` | 派 builder 修，修好直接重新运行脚本，不经 verifier |
 | `MAIN_DIRTY`、`RETRY_EXHAUSTED`、`ERROR` | 照输出处理。处理不了就停下，告诉用户卡在哪 |
 
-**8. 收尾。** 确认截图和录屏在 `<状态目录>/evidence/<需求 slug>/<块 slug>/` 里。然后 `git switch --detach origin/main`，删掉这一块的分支。代码副本留着待命，不自己删。
+**8. 收尾。** 确认截图和录屏在 `<状态目录>/evidence/<需求 slug>/<块 slug>/` 里。然后 `git switch --detach origin/main`，删掉这一块的分支。代码副本留着待命，不自己删；整个需求做完满期限后由 `jstack-cleanup.sh` 清。
 
 **9. 汇报用户。** 固定顺序：一句话结论 → 现在能做什么、对比图和录屏 → ✅ → ⚠️ → 👀 替用户定的事 → 👉。合并前没让用户看过的，👉 写「不用做什么。有空时看一眼，不满意就在这里说」。
 

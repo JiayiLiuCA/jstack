@@ -27,6 +27,8 @@ argument-hint: "<需求>［，直接做］ | #N | 下一条"
 
 在 roadmap 里把这一条移到「在做」并注上 plan 的 slug；需求不是从 roadmap 来的，先在「在做」里加一条。编号写进 plan。
 
+顺手跑一次 `bash .claude/jstack/scripts/jstack-cleanup.sh`，清掉做完已满期限的需求留在本机的东西。结果不用告诉用户。
+
 ## 第 2 步：读
 
 1. 主检出在 main 上且干净时，`git pull --ff-only` 跟上最新代码。

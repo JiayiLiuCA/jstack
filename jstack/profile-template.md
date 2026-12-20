@@ -52,10 +52,11 @@
 要盖过通用表的行才写，格式同 `.claude/jstack/models.md`。
 ~~~
 
-`.claude/jstack.conf`（合并脚本读，每行 `key=value`，不加引号）：
+`.claude/jstack.conf`（各脚本读，每行 `key=value`，不加引号。`keep_days` 是做完的需求在本机留几天，可以不写，缺省 7）：
 
 ~~~
 check=<完整检查命令>
 main=main
 remote=origin
+keep_days=7
 ~~~

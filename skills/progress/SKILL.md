@@ -14,8 +14,7 @@ when_to_use: 用户输入 /progress，或问 jstack 的进度、有什么在等�
 2. 每个在做的块：看 `origin/main` 的第一父链上有没有它的 merge commit（`git log --first-parent --merges --format=%s origin/main`，标题是 `jstack: <需求标题> / <块名>`）。plan 写着进行中而 git 上已合并的，按已合并报，并指出两边对不上。
 3. plan 里记的每个会话：读它的最后一条消息，判断是在跑、在等用户，还是很久没有动静。
 4. 正在合并的：`cat "$(git rev-parse --path-format=absolute --git-common-dir)/jstack-merge.holder"`，没有这个文件就是没人在合并。
-5. `git worktree list`：停在 detached HEAD、或分支已合并的代码副本，是做完没清的。
-6. roadmap：`bash .claude/jstack/scripts/jstack-roadmap.sh show`，「要做」的条数与前几条。
+5. roadmap：`bash .claude/jstack/scripts/jstack-roadmap.sh show`，「要做」的条数与前几条。
 
 ## 输出
 
@@ -26,5 +25,4 @@ when_to_use: 用户输入 /progress，或问 jstack 的进度、有什么在等�
 3. ⚠️ 卡住的块与原因；很久没有动静的会话；plan 与 git 对不上的地方。
 4. ❓ 等用户的：每件一行，写哪个需求的哪一块、等用户做什么、去哪个会话说。
 5. 正在合并的是哪一块。
-6. 做完没清的代码副本，提醒用户可以在 T3 Code 里删掉对应的会话或代码副本。
-7. roadmap「要做」还有几条，按顺序列前几条。
+6. roadmap「要做」还有几条，按顺序列前几条。

@@ -74,7 +74,7 @@
 
 1. 照 profile 启动一份应用，走一个现有功能，截图，关掉。确认截图还在证据目录里。
 2. 跑一次完整检查，把实测的时长写进 profile。
-3. 跑 `bash .claude/jstack/scripts/jstack-merge.test.sh` 与 `bash .claude/jstack/scripts/jstack-roadmap.test.sh`，确认两个脚本在这台机器上能用。
+3. 跑 `.claude/jstack/scripts/` 下的三个测试：`bash jstack-merge.test.sh`、`bash jstack-roadmap.test.sh`、`bash jstack-cleanup.test.sh`，确认三个脚本在这台机器上能用。
 
 哪一项跑不通就修；修不了的写清卡在哪，不报准备好了。
 

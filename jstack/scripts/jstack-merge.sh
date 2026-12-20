@@ -144,6 +144,10 @@ while [ "$attempt" -lt 5 ]; do
     fi
   fi
 
+  # 记号：清理脚本靠它认出这是哪个需求哪一块的代码副本、最后一次合并是什么时候。
+  gd="$(git rev-parse --absolute-git-dir)"
+  [ "$gd" = "$common" ] || printf '%s\n%s\n' "$branch" "$label" > "$gd/jstack-merged"
+
   finish "MERGED $merge_commit" 0
 done
 

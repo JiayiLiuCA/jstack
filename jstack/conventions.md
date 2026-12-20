@@ -9,7 +9,7 @@ planner、owner、builder、verifier 都照这份做。各角色自己的步骤�
 ## 路径
 
 - `<主检出>`：`dirname "$(git rev-parse --path-format=absolute --git-common-dir)"`。在任何代码副本（worktree）里算出来都是同一个目录。
-- `<状态目录>`：`<主检出>/.jstack`，不进 git。里面是 `plans/<需求 slug>.md`、`plans/done/`、`evidence/<需求 slug>/<块 slug>/`。
+- `<状态目录>`：`<主检出>/.jstack`，不进 git。里面是 `plans/<需求 slug>.md`、`plans/done/`、`evidence/<需求 slug>/<块 slug>/`、`mockups/<需求 slug>/`。需求做完满 `keep_days` 天（`.claude/jstack.conf`，缺省 7）后，`.claude/jstack/scripts/jstack-cleanup.sh` 清掉它各块的代码副本和这里属于它的文件。
 - roadmap：git 分支 `jstack-roadmap`，不检出到任何工作树，不进 main。读写只通过 `.claude/jstack/scripts/jstack-roadmap.sh`，格式与做法见 `.claude/skills/roadmap/SKILL.md`。
 - 流程文件：仓库里的 `.claude/jstack/`（本文件所在目录）。项目自己的配置：`.claude/jstack-profile.md` 与 `.claude/jstack.conf`。
 - 分支：`jstack/<需求 slug>/<块 slug>`，从 `origin/main` 开（没有 remote 时从本地 `main`）。slug 用小写字母、数字、连字符。
@@ -62,7 +62,7 @@ owner、builder、verifier 做完一步就接着下一步，不问要不要继�
 
 ## 样稿
 
-没有先例的新界面，planner 在写 plan 之前出样稿：HTML 画，两三个方案并排，用项目设计稿目录里的样式数值和组件，让样稿看起来和真实产品一致。样稿自带样式，不引用外面的文件。放在 `<状态目录>` 下，不进代码；用户挑中的那一份在需求做完时存进 roadmap，没挑中的用完即弃。
+没有先例的新界面，planner 在写 plan 之前出样稿：HTML 画，两三个方案并排，用项目设计稿目录里的样式数值和组件，让样稿看起来和真实产品一致。样稿自带样式，不引用外面的文件。放在 `<状态目录>/mockups/<需求 slug>/` 下，不进代码；用户挑中的那一份在需求做完时存进 roadmap，没挑中的用完即弃。
 
 ## 公用样式
 
