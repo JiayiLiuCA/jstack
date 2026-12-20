@@ -24,7 +24,7 @@ jstack 只在 T3 Code 里用。各 skill 与角色文件里不写工具名，凡
 
 把返回的 `threadId` 与 `link` 记进 plan 里这一块的「owner 会话」。对用户提到某个会话时一律用它的 `link`。
 
-用户调用 `/feature` 就是要求照 jstack 开会话，之后每开一个不再另问。只开 plan 里写明的块。
+用户调用 `/ship` 就是要求照 jstack 开会话，之后每开一个不再另问。只开 plan 里写明的块。
 
 ## planner 自己当 owner（只有一块的需求）
 

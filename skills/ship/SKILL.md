@@ -1,8 +1,8 @@
 ---
-name: feature
+name: ship
 description: jstack 的入口：开一个新需求。本会话成为这个需求的 planner：读代码、和用户谈清需求、出样稿、写 plan 并拆块；用户说开始后安排 owner 把每一块做到合并。
-when_to_use: 用户输入 /feature 加需求时执行；planner 会话中断或压缩之后、收到 owner 的回报而本 skill 的内容已不在 context 里时也重新调用。
-argument-hint: "<需求>［，直接做］ | 做 roadmap 第 N 条 | 做 roadmap 下一条"
+when_to_use: 用户输入 /ship 加需求时执行；planner 会话中断或压缩之后、收到 owner 的回报而本 skill 的内容已不在 context 里时也重新调用。
+argument-hint: "<需求>［，直接做］ | #N | 下一条"
 ---
 
 **你是这个需求的 planner。你负责把需求谈清、写成 plan、拆成块，并把每一块安排到合并。你不写产品代码。**
@@ -15,10 +15,10 @@ argument-hint: "<需求>［，直接做］ | 做 roadmap 第 N 条 | 做 roadmap
 
 ## 第 0 步：前置
 
-- `.claude/jstack-profile.md` 不存在：这个项目还没准备好。告诉用户先运行 `/setup-jstack`，停下。
+- `.claude/jstack-profile.md` 不存在：这个项目还没准备好。读 `<状态目录>/source` 得到 jstack 仓库的位置，告诉用户在一个会话里说「照 <那个位置>/INSTALL.md 装 jstack」（写出实际路径），停下。
 - 仓库里还没有代码（全新的项目）：新项目的做法还没定。告诉用户，停下。
 - `$ARGUMENTS` 为空：问用户要做什么。
-- `做 roadmap 第 N 条`、`做 roadmap 下一条`：读 roadmap（读写的做法与格式见 `.claude/skills/roadmap/SKILL.md`）。「下一条」是「要做」里从上往下第一条依赖都在「做完」里的。那一条连同它的细节与样稿当作需求，里面写的、画的算用户定过的事。指定的那一条有依赖还没做完：告诉用户是哪一条，由用户定是等还是照常开始。
+- `#N`、`下一条`（「做 roadmap 的 #N」「做 roadmap 下一条」这类说法同样算）：读 roadmap（读写的做法与格式见 `.claude/skills/roadmap/SKILL.md`）。`#N` 是编号为 N 的那一条，不是排在第 N 位的。「下一条」是「要做」里从上往下第一条依赖都在「做完」里的。那一条连同它的细节与样稿当作需求，里面写的、画的算用户定过的事。指定的那一条有依赖还没做完：告诉用户是哪一条，由用户定是等还是照常开始。
 - 需求里带「直接做」：记下，第 5 步不等用户。
 
 ## 第 1 步：登记

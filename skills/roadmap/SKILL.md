@@ -7,7 +7,7 @@ argument-hint: "［记一条：<想法>］ | ［把 #N 提到最前］ | ［暂�
 
 roadmap 存在 git 分支 `jstack-roadmap` 上，不在任何工作树里，不进 main：`roadmap.md` 是总表，`items/<编号>.md` 是某一条的细节，`items/<编号>/` 放这一条的样稿与图片（都是有才建）。读写只通过 `.claude/jstack/scripts/jstack-roadmap.sh`，不直接动这个分支。
 
-它不是 plan：不拆块，不写做法。要做其中一条时，用户另开会话输入 `/feature 做 roadmap 第 N 条` 或 `/feature 做 roadmap 下一条`。roadmap 不会自己开工。
+它不是 plan：不拆块，不写做法。要做其中一条时，用户另开会话输入 `/ship #N` 或 `/ship 下一条`。roadmap 不会自己开工。
 
 参数：`$ARGUMENTS`
 

@@ -1,6 +1,6 @@
 # project profile 的格式
 
-`/setup-jstack` 照这个格式写出 `.claude/jstack-profile.md` 与 `.claude/jstack.conf`，两份都进 git，都归项目自己：更新 jstack 时不会被盖掉。项目的微调只写在这两份里，不改 `.claude/jstack/` 与 `.claude/skills/` 下的副本。
+装 jstack 时的「准备」（jstack 仓库的 `INSTALL.md`）照这个格式写出 `.claude/jstack-profile.md` 与 `.claude/jstack.conf`，两份都进 git，都归项目自己：更新 jstack 时不会被盖掉。项目的微调只写在这两份里，不改 `.claude/jstack/` 与 `.claude/skills/` 下的副本。
 
 每一节都写这个项目的实际情况，不留占位符。写给 agent 读：它没见过这个应用，要照着就能做。
 
@@ -35,7 +35,7 @@
 
 ## 已有功能
 
-这个应用现在有哪些功能。每个功能一行：怎么走到、什么结果说明它正常。verifier 查邻近功能、`/feature` 判断先例时用。
+这个应用现在有哪些功能。每个功能一行：怎么走到、什么结果说明它正常。verifier 查邻近功能、`/ship` 判断先例时用。
 
 ## 设计稿目录
 

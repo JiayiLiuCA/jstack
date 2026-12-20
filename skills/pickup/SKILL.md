@@ -27,7 +27,7 @@ argument-hint: "<需求标题或块名>"
 
 1. 把 plan 的「planner 会话」改成本会话的编号。
 2. 给每个还在做的块的 owner 会话发一条消息：`planner 换成了 <本会话的编号>，之后的回报发到这里`。
-3. 读 `.claude/skills/feature/SKILL.md`，从 plan 状态对应的那一步接着做。
+3. 读 `.claude/skills/ship/SKILL.md`，从 plan 状态对应的那一步接着做。
 
 ## 接 owner
 

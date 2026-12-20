@@ -86,7 +86,7 @@ plan：<绝对路径>，块：<块名>
 
 **9. 汇报用户。** 固定顺序：一句话结论 → 现在能做什么、对比图和录屏 → ✅ → ⚠️ → 👀 替用户定的事 → 👉。合并前没让用户看过的，👉 写「不用做什么。有空时看一眼，不满意就在这里说」。
 
-**10. 告诉 planner。** 发一条「<块名>：已合并 <sha>」。planner 自己当 owner 时：读 `.claude/skills/feature/SKILL.md`，做它的第 8 步。
+**10. 告诉 planner。** 发一条「<块名>：已合并 <sha>」。planner 自己当 owner 时：读 `.claude/skills/ship/SKILL.md`，做它的第 8 步。
 
 ## 合并后用户说不满意
 
@@ -96,4 +96,4 @@ plan：<绝对路径>，块：<块名>
 
 ## 做不下去
 
-照 plan 做不出来、两块想要的东西互相矛盾、或 main 变了之后这一块的 plan 不成立时：停下，不自己改 plan。未提交的改动先提交到分支上。给 planner 发消息，第一行 `<块名>：卡住`，之后写：卡在哪、照 plan 为什么做不下去、建议的改法（一个推荐、一两个备选，各写对用户的影响）。然后等 planner 回话。planner 自己当 owner 时：读 `.claude/skills/feature/SKILL.md`，按它第 7 步「卡住」那一行处理。
+照 plan 做不出来、两块想要的东西互相矛盾、或 main 变了之后这一块的 plan 不成立时：停下，不自己改 plan。未提交的改动先提交到分支上。给 planner 发消息，第一行 `<块名>：卡住`，之后写：卡在哪、照 plan 为什么做不下去、建议的改法（一个推荐、一两个备选，各写对用户的影响）。然后等 planner 回话。planner 自己当 owner 时：读 `.claude/skills/ship/SKILL.md`，按它第 7 步「卡住」那一行处理。

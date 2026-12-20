@@ -31,8 +31,8 @@ README「它怎么工作」一节是用户对流程行为的约定，用户只�
 
 | 路径 | 是什么 | 装到项目的哪里 |
 |---|---|---|
-| `skills/feature/` | 入口，planner 的全部步骤 | `.claude/skills/feature/` |
-| `skills/progress/`、`roadmap/`、`setup-jstack/`、`pickup/` | 另外四个命令 | `.claude/skills/` 下同名目录 |
+| `skills/ship/` | 入口，planner 的全部步骤 | `.claude/skills/ship/` |
+| `skills/progress/`、`roadmap/`、`pickup/` | 另外三个命令 | `.claude/skills/` 下同名目录 |
 | `jstack/conventions.md` | 各角色共同的约定：谁定什么、提问、汇报顺序、证据、路径 | `.claude/jstack/` |
 | `jstack/t3code.md` | T3 Code 对照 | 同上 |
 | `jstack/models.md` | 模型与档位表，只由用户改 | 同上 |
@@ -40,7 +40,7 @@ README「它怎么工作」一节是用户对流程行为的约定，用户只�
 | `jstack/roles/` | owner、builder、verifier | 同上 |
 | `jstack/scripts/jstack-merge.sh` | 合并脚本 | 同上 |
 | `jstack/scripts/jstack-roadmap.sh` | roadmap 的读写脚本。roadmap 在分支 `jstack-roadmap` 上，不检出、不进 main | 同上 |
-| `INSTALL.md` | 给装 jstack 的会话读：先看项目，再调 `install.sh`，接着做准备 | 不装 |
+| `INSTALL.md` | 给目标项目里的会话读：安装、准备、更新的全部步骤。项目里没有对应的命令 | 不装 |
 | `install.sh` | 把副本原样复制进或更新到一个项目。由 agent 调用，用户不直接运行 | 不装 |
 | `README.md`、`OPEN.md`、`MIGRATION.md`、本文件 | 说明 | 不装 |
 
