@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>进度</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='3' width='12' height='2.5' rx='1' fill='%23c2570c'/><rect x='2' y='7' width='12' height='2' rx='1' fill='%23999'/><rect x='2' y='11' width='8' height='2' rx='1' fill='%23999'/></svg>">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f6f3, #171614);
+  --surface: light-dark(#ffffff, #211f1c);
+  --line: light-dark(#e2dfd8, #37342f);
+  --text: light-dark(#23211d, #ece9e3);
+  --soft: light-dark(#69645a, #a8a297);
+  --wait: light-dark(#b0480a, #f0935a);
+  --wait-bg: light-dark(#fdeee3, #3a2517);
+  --hover: light-dark(#efece6, #2c2925);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--wait); outline-offset: 2px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+.tabs { position: sticky; top: 0; z-index: 1; display: flex; gap: 4px; padding: 0 calc(max(20px, (100% - 1160px) / 2) - 14px); background: var(--bg); border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { padding: 14px 14px 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--soft); white-space: nowrap; }
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--text); border-color: var(--text); font-weight: 600; }
+.tab small { font-size: 13px; font-weight: 400; margin-left: 6px; color: var(--soft); }
+.tab small.wait { color: var(--wait); font-weight: 600; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 8px 20px 64px; }
+h2 { font-size: 21px; line-height: 1.3; margin: 32px 0 12px; }
+h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.empty { color: var(--soft); margin: 0; }
+
+.now { display: grid; gap: 8px; }
+.now button { width: 100%; display: flex; gap: 6px 24px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.now button:hover { border-color: var(--soft); }
+.now b { font-weight: 600; font-size: 16px; }
+.now span { color: var(--soft); font-size: 14px; }
+.now .waiting { color: var(--wait); font-weight: 600; background: var(--wait-bg); border-radius: 5px; padding: 1px 8px; margin-right: 8px; }
+
+.cols { columns: 3 280px; column-gap: 40px; }
+.group { break-inside: avoid; margin: 0 0 24px; }
+.group button { display: block; width: calc(100% + 16px); margin: 0 -8px; padding: 4px 8px; border-radius: 6px; }
+.group button:hover { background: var(--hover); }
+.group small { color: var(--soft); font-size: 13px; margin-left: 6px; }
+.group small.due { color: var(--wait); font-weight: 600; }
+
+details { border-top: 1px solid var(--line); }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+.folds { margin-top: 24px; }
+summary { padding: 12px 0; cursor: pointer; font-weight: 600; }
+details > div { padding: 4px 0 8px; }
+.warn { margin-top: 24px; padding: 12px 16px; background: var(--wait-bg); border-radius: 8px; font-size: 14px; }
+.warn p { margin: 0 0 4px; }
+
+dialog { margin: 0 0 0 auto; width: min(480px, 100vw); height: 100dvh; max-height: none; border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--text); padding: 24px 28px 40px; overflow-y: auto; }
+dialog::backdrop { background: rgb(0 0 0 / .28); }
+dialog header { display: flex; justify-content: space-between; color: var(--soft); font-size: 14px; }
+dialog h2 { font-size: 22px; margin: 4px 0 20px; text-wrap: balance; }
+dialog dt { font-size: 13px; font-weight: 600; color: var(--soft); margin-top: 16px; }
+dialog dd { margin: 2px 0 0; }
+.ship { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.ship p { margin: 0 0 8px; color: var(--soft); font-size: 14px; }
+.ship div { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.ship code { flex: 1; padding: 9px 12px; font: 14px/1.5 ui-monospace, "Noto Sans Mono CJK SC", monospace; background: var(--bg); overflow-wrap: anywhere; }
+.ship button { padding: 0 16px; font-weight: 600; border-left: 1px solid var(--line); white-space: nowrap; }
+.ship button:hover { background: var(--hover); }
+</style>
+
+<nav class="tabs" role="tablist" aria-label="项目"></nav>
+<main id="page" role="tabpanel"></main>
+<dialog id="detail" aria-labelledby="detail-title"></dialog>
+
+<script>
+// 内容都来自项目文件，一律当文字放进页面，不当 HTML。
+const el = (tag, props = {}, ...kids) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids.filter((k) => k !== null && k !== ""));
+  return node;
+};
+const tabs = document.querySelector(".tabs"), page = document.querySelector("#page"), dialog = document.querySelector("#detail");
+const remembered = () => { try { return localStorage.getItem("project"); } catch { return null; } };
+let state = null, raw = "", current = remembered(), opened = new Set();
+
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const day = (iso) => { const [y, m, d] = iso.split("-").map(Number); return (y === new Date().getFullYear() ? "" : `${y} 年 `) + `${m} 月 ${d} 日`; };
+const ago = (seconds) => {
+  const minutes = Math.max(0, Math.floor((Date.now() / 1000 - seconds) / 60));
+  if (minutes < 1) return "刚刚有动静";
+  if (minutes < 60) return `${minutes} 分钟前有动静`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)} 小时前有动静`;
+  return `${Math.floor(minutes / 1440)} 天没有动静`;
+};
+
+const aged = (seconds) => { const node = el("time", { textContent: ago(seconds) }); node.dataset.at = seconds; return node; };
+
+const line = (item, group) => {
+  let hint = null;
+  if (group === "errands" && item.date) {
+    const due = item.date <= today();
+    hint = el("small", { className: due ? "due" : "", textContent: item.date < today() ? `${day(item.date)}，已过` : due ? "今天" : day(item.date) });
+  } else if (group === "done" && item.date) hint = el("small", { textContent: day(item.date) });
+  else if (item.deps.length) hint = el("small", { textContent: item.deps.length > 1 ? `要等 ${item.deps.length} 条` : `等「${item.deps[0].split("：").pop()}」` });
+  return el("button", { type: "button", onclick: () => show(item, group) }, item.name, hint);
+};
+
+const byModule = (project, group) => {
+  const box = el("div", { className: "cols" });
+  for (const module of [...project.modules, ""]) {
+    const items = project[group].filter((i) => i.module === module);
+    if (items.length) box.append(el("section", { className: "group" }, module ? el("h3", { textContent: module }) : null, ...items.map((i) => line(i, group))));
+  }
+  return box;
+};
+
+function show(item, group) {
+  const rows = [...item.explain];
+  if (item.deps.length) rows.push(["要等", `「${item.deps.join("」「")}」先做完`]);
+  if (item.touches) rows.push(["也会动到", item.touches]);
+  if (group === "paused" && item.note) rows.push(["为什么先放着", item.note]);
+  const list = el("dl");
+  if (group === "doing" && (item.waiting || item.state)) list.append(el("dt", { textContent: "现在" }), el("dd", { textContent: [item.waiting, item.state].filter(Boolean).join("；") }));
+  for (const [label, text] of rows) list.append(...(label ? [el("dt", { textContent: label })] : []), el("dd", { textContent: text }));
+  if (!list.children.length) list.append(el("dd", { className: "empty", textContent: "这一条还没写说明。" }));
+
+  let ship = null;
+  if (group === "todo" || group === "paused") {
+    const command = `/ship ${item.title}`;
+    const copy = el("button", { type: "button", textContent: "复制", onclick: async () => {
+      try { await navigator.clipboard.writeText(command); copy.textContent = "已复制"; }
+      catch { getSelection().selectAllChildren(code); copy.textContent = "请按 Ctrl+C"; }
+      setTimeout(() => (copy.textContent = "复制"), 1600);
+    } });
+    const code = el("code", { textContent: command });
+    ship = el("div", { className: "ship" }, el("p", { textContent: "想开始做这一条，在 T3 Code 新开会话输入：" }), el("div", {}, code, copy));
+  }
+  dialog.replaceChildren(
+    el("header", {}, el("span", { textContent: item.module }), el("button", { type: "button", textContent: "关闭", onclick: () => dialog.close() })),
+    el("h2", { id: "detail-title", textContent: item.name }), list, ...(ship ? [ship] : []));
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+
+const fold = (project, group, title) => {
+  if (!project[group].length) return null;
+  const key = `${project.path}/${group}`;
+  const items = group === "done" ? [...project.done].sort((a, b) => b.date.localeCompare(a.date)) : null;
+  const body = items ? el("div", { className: "group" }, ...items.map((i) => line({ ...i, name: i.title }, group))) : byModule(project, group);
+  const node = el("details", { open: opened.has(key) }, el("summary", { textContent: title }), el("div", {}, body));
+  node.addEventListener("toggle", () => (node.open ? opened.add(key) : opened.delete(key)));
+  return node;
+};
+
+function render() {
+  if (!state.projects.length) {
+    tabs.replaceChildren();
+    return page.replaceChildren(el("h2", { textContent: "还没有项目" }), el("p", { className: "empty", textContent: "给一个项目装上或更新 jstack 之后，它会出现在这里。" }));
+  }
+  const project = state.projects.find((p) => p.path === current) ?? state.projects[0];
+  tabs.replaceChildren(...state.projects.map((p) => {
+    const waits = p.doing.filter((i) => i.waiting).length;
+    const active = p === project;
+    return el("button", { type: "button", className: "tab", role: "tab", ariaSelected: String(active), tabIndex: active ? 0 : -1, onclick: () => select(p.path) }, p.name,
+      p.doing.length ? el("small", { textContent: `在做 ${p.doing.length}` }) : null,
+      waits ? el("small", { className: "wait", textContent: `等你 ${waits}` }) : null);
+  }));
+  document.title = `${project.name} · 进度`;
+  if (project.error) return page.replaceChildren(el("h2", { textContent: project.name }), el("p", { className: "empty", textContent: project.error }));
+
+  const doing = [...project.doing].sort((a, b) => Boolean(b.waiting) - Boolean(a.waiting));
+  const now = doing.length ? el("div", { className: "now" }, ...doing.map((item) => el("button", { type: "button", onclick: () => show(item, "doing") },
+    el("b", { textContent: item.title }),
+    el("span", {}, item.waiting ? el("span", { className: "waiting", textContent: item.waiting }) : null, item.state ? `${item.state}，` : null, item.updated ? aged(item.updated) : "没找到进度记录"))))
+    : el("p", { className: "empty", textContent: "现在没有在做的。" });
+  const errands = [...project.errands].sort((a, b) => (a.date || "9").localeCompare(b.date || "9"));
+  const folds = [fold(project, "paused", "暂缓的"), fold(project, "done", "做完的")].filter(Boolean);
+  page.replaceChildren(
+    el("h2", { textContent: "在做" }), now,
+    el("h2", { textContent: "要做" }), project.todo.length ? byModule(project, "todo") : el("p", { className: "empty", textContent: "没有要做的了。" }),
+    ...(errands.length ? [el("h2", { textContent: "要办的事" }), el("div", { className: "cols" }, ...errands.map((i) => el("div", { className: "group", style: "margin:0" }, line({ ...i, name: i.title }, "errands"))))] : []),
+    ...(folds.length ? [el("div", { className: "folds" }, ...folds)] : []),
+    ...(project.unknown.length ? [el("div", { className: "warn" }, el("p", { textContent: "roadmap 里这几行格式认不出，没有归进上面：" }), ...project.unknown.map((l) => el("p", { textContent: l })))] : []));
+}
+
+function select(path) {
+  current = path;
+  try { localStorage.setItem("project", path); } catch {}
+  render();
+  scrollTo(0, 0);
+}
+tabs.addEventListener("keydown", (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step) return;
+  const all = [...tabs.children], next = (all.indexOf(document.activeElement) + step + all.length) % all.length;
+  select(state.projects[next].path);
+  tabs.children[next].focus();
+});
+
+let failed = false;
+async function refresh() {
+  try {
+    const text = await (await fetch("/api/state")).text();
+    if (text !== raw || failed) { state = JSON.parse(text); raw = text; failed = false; render(); }
+  } catch {
+    failed = true;
+    if (!document.querySelector("#offline")) page.prepend(el("div", { id: "offline", className: "warn", textContent: "连不上后台的小程序，下面是上次读到的内容。" }));
+  }
+}
+refresh();
+setInterval(() => {
+  if (document.hidden) return;
+  for (const node of document.querySelectorAll("time[data-at]")) node.textContent = ago(node.dataset.at);
+  refresh();
+}, 10000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+</script>
+</html>

@@ -16,7 +16,7 @@ when_to_use: 用户输入 /progress，或问 jstack 的进度、有什么在等�
 2. 每个在做的块：看 `origin/main` 的第一父链上有没有它的 merge commit（`git log --first-parent --merges --format=%s origin/main`，标题是 `jstack: <需求标题> / <块名>`）。plan 写着进行中而 git 上已合并的，按已合并报，并指出两边对不上。
 3. plan 里记的每个会话：读它的最后一条消息，判断是在跑、在等用户，还是很久没有动静。
 4. 正在合并的：`cat "$(git rev-parse --path-format=absolute --git-common-dir)/jstack-merge.holder"`，没有这个文件就是没人在合并。
-5. roadmap：`bash .claude/jstack/scripts/jstack-roadmap.sh show`，「要做」的条数与前几条。
+5. roadmap：`bash .claude/jstack/scripts/jstack-roadmap.sh show`，「要做」里每个模块的前几条，「要办」里到期、过期的。
 6. `bash .claude/jstack/scripts/jstack-guard.sh main --peek`：最后一行是 `FOREIGN` 或 `REWRITTEN` 时，记下它列的提交。
 
 ## 输出
@@ -28,4 +28,4 @@ when_to_use: 用户输入 /progress，或问 jstack 的进度、有什么在等�
 3. ⚠️ 卡住的块与原因；很久没有动静的会话；plan 与 git 对不上的地方；不是 jstack 放进 main 的提交（谁、哪几笔），或 main 被改写过。
 4. ❓ 等用户的：每件一行，写哪个需求的哪一块、等用户做什么、去哪个会话说。
 5. 正在合并的是哪一块。
-6. roadmap「要做」还有几条，按顺序列前几条。
+6. roadmap 接下来要做的：每个模块列前两三条，写名字不写编号；「要办」里到期、过期的各一行。没分模块的列前几条。

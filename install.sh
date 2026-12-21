@@ -6,6 +6,7 @@
 # 会写：<项目>/.claude/skills/{ship,progress,roadmap,pickup}/、<项目>/.claude/jstack/
 # 不碰：<项目>/.claude/jstack-profile.md、<项目>/.claude/jstack.conf（项目自己的配置）
 # 另外在主检出下建不进 git 的 .jstack/（plan、证据），并记下这份仓库的位置。roadmap 不在这里，在分支 jstack-roadmap 上。
+# 还把主检出的路径登记进 ~/.config/jstack/projects：进度页面（portal/）照它列页签。
 set -euo pipefail
 
 [ $# -ge 1 ] || { echo "用法：bash install.sh <项目目录> [--force]" >&2; exit 2; }
@@ -45,6 +46,10 @@ main_checkout="$(dirname "$(git -C "$proj" rev-parse --path-format=absolute --gi
 state="$main_checkout/.jstack"
 mkdir -p "$state/plans/done" "$state/evidence"
 printf '%s\n' "$src" > "$state/source"
+
+projects="${XDG_CONFIG_HOME:-$HOME/.config}/jstack/projects"
+mkdir -p "$(dirname "$projects")"
+grep -qxF "$main_checkout" "$projects" 2>/dev/null || printf '%s\n' "$main_checkout" >> "$projects"
 
 if ! grep -qxF '.jstack/' "$proj/.gitignore" 2>/dev/null; then
   printf '\n# jstack 的工作状态：plan、证据\n.jstack/\n' >> "$proj/.gitignore"

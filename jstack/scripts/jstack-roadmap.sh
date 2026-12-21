@@ -25,7 +25,7 @@ branch="jstack-roadmap"
 ref="refs/heads/$branch"
 finish() { echo "JSTACK_ROADMAP: $1"; exit "$2"; }
 die() { finish "ERROR $1" 2; }
-template() { printf '# Roadmap\n\n## 在做\n\n## 要做\n\n## 暂缓\n\n## 做完\n'; }
+template() { printf '# Roadmap\n\n## 在做\n\n## 要做\n\n## 要办\n\n## 暂缓\n\n## 做完\n'; }
 current() { git rev-parse --verify -q "$ref^{commit}" || echo none; }
 
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "不在 git 工作树里"
