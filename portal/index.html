@@ -4,6 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>进度</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='3' width='12' height='2.5' rx='1' fill='%23777'/><rect x='2' y='7' width='12' height='2' rx='1' fill='%23999'/><rect x='2' y='11' width='8' height='2' rx='1' fill='%23999'/></svg>">
+<script>
+// 在画出页面之前定深浅，免得先闪一下另一种。没选过就跟着系统。
+try { document.documentElement.style.colorScheme = localStorage.getItem("theme") ?? ""; } catch {}
+</script>
 <style>
 /* 底色只用纯灰；颜色只有两种用处：每个模块一种颜色（色相 --h 由脚本按模块的先后给），橙红留给「等你」和「过期」。 */
 :root {
@@ -28,7 +32,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 :focus-visible { outline: 2px solid var(--text); outline-offset: -2px; border-radius: 6px; }
 [hidden] { display: none !important; }
 
-.tabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 4px; padding: 0 calc(max(20px, (100% - 1200px) / 2) - 14px); background: var(--surface); border-bottom: 1px solid var(--line); overflow-x: auto; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 0 max(20px, (100% - 1200px) / 2); background: var(--surface); border-bottom: 1px solid var(--line); }
+.tabs { flex: 1; min-width: 0; display: flex; gap: 4px; margin-left: -14px; overflow-x: auto; }
+.theme { flex: none; display: grid; place-items: center; width: 36px; height: 36px; color: var(--soft); border: 1px solid var(--line); border-radius: 8px; }
+.theme:hover { color: var(--text); background: var(--hover); }
+.theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tab { padding: 14px 14px 12px; border-bottom: 3px solid transparent; color: var(--soft); white-space: nowrap; }
 .tab:hover { color: var(--text); }
 .tab[aria-selected="true"] { color: var(--text); border-color: var(--text); font-weight: 600; }
@@ -105,7 +113,10 @@ dialog dd { margin: 2px 0 0; }
 .ship button { padding: 0 16px; font-weight: 600; border-left: 1px solid var(--line); white-space: nowrap; }
 </style>
 
-<nav class="tabs" role="tablist" aria-label="项目"></nav>
+<header class="bar">
+  <nav class="tabs" role="tablist" aria-label="项目"></nav>
+  <button type="button" class="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+</header>
 <main id="page" role="tabpanel"></main>
 <dialog id="detail" aria-labelledby="detail-title"></dialog>
 
@@ -256,6 +267,27 @@ tabs.addEventListener("keydown", (event) => {
   select(state.projects[next].path);
   tabs.children[next].focus();
 });
+
+// 按钮画的是点了会换成的那一种。换回和系统一样时不再记着，继续跟着系统走。
+const system = matchMedia("(prefers-color-scheme: dark)"), themeButton = document.querySelector(".theme");
+const scheme = () => document.documentElement.style.colorScheme || (system.matches ? "dark" : "light");
+const icons = {
+  light: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+  dark: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z",
+};
+const drawTheme = () => {
+  const next = scheme() === "dark" ? "light" : "dark";
+  themeButton.querySelector("path").setAttribute("d", icons[next]);
+  themeButton.title = themeButton.ariaLabel = next === "dark" ? "换成深色" : "换成浅色";
+};
+themeButton.addEventListener("click", () => {
+  const next = scheme() === "dark" ? "light" : "dark", same = next === (system.matches ? "dark" : "light");
+  document.documentElement.style.colorScheme = same ? "" : next;
+  try { same ? localStorage.removeItem("theme") : localStorage.setItem("theme", next); } catch {}
+  drawTheme();
+});
+system.addEventListener("change", drawTheme);
+drawTheme();
 
 let failed = false;
 async function refresh() {
