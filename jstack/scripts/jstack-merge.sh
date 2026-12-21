@@ -7,6 +7,7 @@
 #
 # 拿着锁做三件事：把最新的 main 合进当前分支 → 跑完整检查 → 在 main 上生成一笔 merge commit 并推上去。
 # 所以完整检查跑的那棵树，就是进 main 的那棵树。
+# jstack.conf 写了 github_user 的项目只有这个 GitHub 账号能合并：拿锁之前用 jstack-guard.sh user 核对，不是本人按 ERROR 退出。
 #
 # 最后一行输出与退出码：
 #   JSTACK_MERGE: MERGED <sha>      0   已合并
@@ -20,6 +21,7 @@
 # 锁挂在本进程的文件描述符上：进程结束（正常、出错、被杀、机器重启）锁自动放开。
 set -euo pipefail
 
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 label="" check="" main="" remote=""
 finish() { echo "JSTACK_MERGE: $1"; exit "$2"; }
 die() { finish "ERROR $1" 2; }
@@ -54,6 +56,11 @@ fi
 main="${main:-main}"; remote="${remote:-origin}"
 [ -n "$label" ] || die "缺 --label"
 [ -n "$check" ] || die "缺完整检查命令：用 --check 给出，或写进 .claude/jstack.conf 的 check="
+
+if ! who="$(bash "$here/jstack-guard.sh" user)"; then
+  printf '%s\n' "$who" | sed '$d'
+  die "当前账号不能合并（$(printf '%s\n' "$who" | tail -n1)）"
+fi
 
 branch="$(git symbolic-ref --quiet --short HEAD)" || die "当前不在分支上"
 [ "$branch" != "$main" ] || die "当前就在 $main 上，要在这一块自己的分支上运行"

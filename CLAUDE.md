@@ -41,6 +41,7 @@ README「它怎么工作」一节是用户对流程行为的约定，用户只�
 | `jstack/scripts/jstack-merge.sh` | 合并脚本 | 同上 |
 | `jstack/scripts/jstack-roadmap.sh` | roadmap 的读写脚本。roadmap 在分支 `jstack-roadmap` 上，不检出、不进 main | 同上 |
 | `jstack/scripts/jstack-cleanup.sh` | 清掉做完满期限的需求留在本机的代码副本、plan、证据、样稿。靠合并脚本留的记号认代码副本 | 同上 |
+| `jstack/scripts/jstack-guard.sh` | 只给一个人用的项目（`jstack.conf` 的 `github_user`）的两项核对：当前是不是本人；main 上有没有不是 jstack 放进去的提交 | 同上 |
 | `INSTALL.md` | 给目标项目里的会话读：安装、准备、更新的全部步骤。项目里没有对应的命令 | 不装 |
 | `install.sh` | 把副本原样复制进或更新到一个项目。由 agent 调用，用户不直接运行 | 不装 |
 | `README.md`、`OPEN.md`、`MIGRATION.md`、本文件 | 说明 | 不装 |
@@ -50,6 +51,6 @@ README「它怎么工作」一节是用户对流程行为的约定，用户只�
 ## 改流程时
 
 - 一个概念散在多个文件里（块的状态、会话间回报的写法、任务说明的格式、证据目录、roadmap 的格式都是）。改它之前 `grep -rn` 全部 `skills/`、`jstack/` 与 `README.md`，同一个 commit 里一起改。
-- 改了脚本，在仓库根跑它的测试：`bash jstack/scripts/jstack-merge.test.sh`、`bash jstack/scripts/jstack-roadmap.test.sh`、`bash jstack/scripts/jstack-cleanup.test.sh`。
+- 改了脚本，在仓库根跑它的测试：`bash jstack/scripts/jstack-merge.test.sh`、`bash jstack/scripts/jstack-roadmap.test.sh`、`bash jstack/scripts/jstack-cleanup.test.sh`、`bash jstack/scripts/jstack-guard.test.sh`。
 - 文件保持短。能做成脚本或检查的规矩不写成文字。
 - 还没定的事记在 `OPEN.md`，定了就从那里删掉。

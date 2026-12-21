@@ -9,6 +9,8 @@ argument-hint: "<需求标题或块名>"
 
 **原来的会话还在的话，不用这个 skill：回到那个会话里说「接着做」，它会照自己的文件续接。** 这个 skill 只用在原会话不能用了的时候。
 
+先运行 `bash .claude/jstack/scripts/jstack-guard.sh user`：最后一行是 `DENIED` 就把它上面那段话原样告诉对方，然后停下，下面都不做。
+
 要接的是：`$ARGUMENTS`。为空就列出 `<状态目录>/plans/` 里没做完的需求和块，问用户接哪个。
 
 先读 `.claude/jstack/conventions.md` 与 `.claude/jstack/t3code.md`。

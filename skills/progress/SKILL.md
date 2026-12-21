@@ -6,6 +6,8 @@ when_to_use: 用户输入 /progress，或问 jstack 的进度、有什么在等�
 
 **只读。不改文件，不开会话，不给别的会话发消息。**
 
+先运行 `bash .claude/jstack/scripts/jstack-guard.sh user`：最后一行是 `DENIED` 就把它上面那段话原样告诉对方，然后停下，下面都不做。
+
 先读 `.claude/jstack/conventions.md` 的「路径」与 `.claude/jstack/t3code.md` 的「看有哪些会话」。
 
 ## 收集
@@ -15,6 +17,7 @@ when_to_use: 用户输入 /progress，或问 jstack 的进度、有什么在等�
 3. plan 里记的每个会话：读它的最后一条消息，判断是在跑、在等用户，还是很久没有动静。
 4. 正在合并的：`cat "$(git rev-parse --path-format=absolute --git-common-dir)/jstack-merge.holder"`，没有这个文件就是没人在合并。
 5. roadmap：`bash .claude/jstack/scripts/jstack-roadmap.sh show`，「要做」的条数与前几条。
+6. `bash .claude/jstack/scripts/jstack-guard.sh main --peek`：最后一行是 `FOREIGN` 或 `REWRITTEN` 时，记下它列的提交。
 
 ## 输出
 
@@ -22,7 +25,7 @@ when_to_use: 用户输入 /progress，或问 jstack 的进度、有什么在等�
 
 1. 一句话结论：几个需求在做，几件事等用户。
 2. 每个需求一小段：标题，各块一行（块名、做到哪）。
-3. ⚠️ 卡住的块与原因；很久没有动静的会话；plan 与 git 对不上的地方。
+3. ⚠️ 卡住的块与原因；很久没有动静的会话；plan 与 git 对不上的地方；不是 jstack 放进 main 的提交（谁、哪几笔），或 main 被改写过。
 4. ❓ 等用户的：每件一行，写哪个需求的哪一块、等用户做什么、去哪个会话说。
 5. 正在合并的是哪一块。
 6. roadmap「要做」还有几条，按顺序列前几条。

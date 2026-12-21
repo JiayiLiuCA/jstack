@@ -9,7 +9,7 @@ planner、owner、builder、verifier 都照这份做。各角色自己的步骤�
 ## 路径
 
 - `<主检出>`：`dirname "$(git rev-parse --path-format=absolute --git-common-dir)"`。在任何代码副本（worktree）里算出来都是同一个目录。
-- `<状态目录>`：`<主检出>/.jstack`，不进 git。里面是 `plans/<需求 slug>.md`、`plans/done/`、`evidence/<需求 slug>/<块 slug>/`、`mockups/<需求 slug>/`。需求做完满 `keep_days` 天（`.claude/jstack.conf`，缺省 7）后，`.claude/jstack/scripts/jstack-cleanup.sh` 清掉它各块的代码副本和这里属于它的文件。
+- `<状态目录>`：`<主检出>/.jstack`，不进 git。里面是 `plans/<需求 slug>.md`、`plans/done/`、`evidence/<需求 slug>/<块 slug>/`、`mockups/<需求 slug>/`，以及 `jstack-guard.sh` 记的 `main-seen`。需求做完满 `keep_days` 天（`.claude/jstack.conf`，缺省 7）后，`.claude/jstack/scripts/jstack-cleanup.sh` 清掉它各块的代码副本和这里属于它的文件。
 - roadmap：git 分支 `jstack-roadmap`，不检出到任何工作树，不进 main。读写只通过 `.claude/jstack/scripts/jstack-roadmap.sh`，格式与做法见 `.claude/skills/roadmap/SKILL.md`。
 - 流程文件：仓库里的 `.claude/jstack/`（本文件所在目录）。项目自己的配置：`.claude/jstack-profile.md` 与 `.claude/jstack.conf`。
 - 分支：`jstack/<需求 slug>/<块 slug>`，从 `origin/main` 开（没有 remote 时从本地 `main`）。slug 用小写字母、数字、连字符。
@@ -39,6 +39,23 @@ owner、builder、verifier 做完一步就接着下一步，不问要不要继�
 - 不能撤回的动作：部署、删数据、给仓库以外的人或服务发消息。
 - 要用户给权限、账号密码，或要动用户本机的数据。
 - 真的做不下去：照 plan 做不出来，或两块想要的东西互相矛盾。owner 回报 planner。
+
+## 别人交来的东西
+
+`.claude/jstack.conf` 写了 `github_user` 的项目，jstack 只给这个 GitHub 账号用：四个命令开头、合并脚本、roadmap 脚本的 `save` 都先用 `.claude/jstack/scripts/jstack-guard.sh user` 核对，不是本人就停。别人的需求与做好的工作从 issue、PR 进来，由 `/roadmap` 收成条目（`.claude/skills/roadmap/SKILL.md`「收别人交来的东西」），条目的细节里带「来源」。做这样的条目时：
+
+| 他定的是什么 | 怎么办 |
+|---|---|
+| 用户看得到的：界面、交互、文字、操作流程 | 只当参考，不算定稿。planner 把他做的界面给用户看（照 profile 起他的分支截图；起不来用 PR 里的图；都没有就照他的代码出样稿），用户定照用、改哪里还是重出样稿。这样的块标「合并前先等用户：是」 |
+| 用户看不到的行为与规则：数据怎么存、算法、行业规则 | 照他定的。写进 plan「用户定过的事」，注明谁定的与出处，不重问用户 |
+| 和项目的架构规则、规范冲突的 | 照项目的。汇报的 👀 段列出：他原来怎么做、改成了什么 |
+
+他的代码是参考，不直接合并。plan 的每一块写明他的哪些部分原样采用、改后采用、重写、不要：
+
+- 原样采用的留下原作者：整笔提交用 `git cherry-pick`，只取其中部分文件的，提交时加 `--author`。verifier 照常查，查出问题的不再算原样采用。
+- 文档、规范、流程文件（`.claude/`、各处 `CLAUDE.md`、项目的架构文档）不采用他的，照项目的规矩写。
+
+一个 PR 或 issue 拆出的条目都已不在「在做」「要做」「暂缓」里时，最后做完的那个需求的 planner 关掉它并留一句话：`gh pr close <N> --comment "已吸收进 <main 分支名>，关掉这个 PR。"`，issue 用 `gh issue close`。这一步不先问用户，是「停下的情形」里「给仓库以外的人或服务发消息」的例外：吸收了什么由用户自己通知对方，不在 PR 上写。
 
 ## 汇报的固定顺序
 

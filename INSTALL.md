@@ -51,11 +51,13 @@
 - 现在有哪些功能。
 - 有没有已有的 roadmap、TODO 或待办清单一类的文档。
 
-**2. 问用户。** 只问读不出来的，例如：哪些平台只能用户亲眼看；合并前先等用户的偏好（照通用规矩，还是带界面的一律先等）。照 `conventions.md`「提问」。
+**2. 问用户。** 只问读不出来的，例如：哪些平台只能用户亲眼看；合并前先等用户的偏好（照通用规矩，还是带界面的一律先等）；仓库有别人能推时，jstack 是不是只给用户本人用（是的话把用户的 GitHub 账号写进 `jstack.conf` 的 `github_user`）。照 `conventions.md`「提问」。
 
 找到了已有的 roadmap 或待办清单：把里面还没做的列给用户，问要不要搬进 jstack 的 roadmap、哪些算要做哪些算暂缓、搬完原来的文件删不删（推荐删，只留一处）。
 
 **3. 写配置。** 照 `.claude/jstack/profile-template.md` 写 `.claude/jstack-profile.md` 与 `.claude/jstack.conf`。每一节写实际的命令和做法，不留占位符。
+
+写了 `github_user` 的项目，另在仓库根写 `AGENTS.md`，给协作者和他们的 agent 读：怎么交、交的时候写什么、项目的规矩去哪读、交来的东西会怎么处理。`jstack-guard.sh` 拦下别人时指向它。不在项目的 `CLAUDE.md` 里引用它：用户自己的会话不用读。
 
 **4. 准备 e2e。**
 
@@ -74,7 +76,7 @@
 
 1. 照 profile 启动一份应用，走一个现有功能，截图，关掉。确认截图还在证据目录里。
 2. 跑一次完整检查，把实测的时长写进 profile。
-3. 跑 `.claude/jstack/scripts/` 下的三个测试：`bash jstack-merge.test.sh`、`bash jstack-roadmap.test.sh`、`bash jstack-cleanup.test.sh`，确认三个脚本在这台机器上能用。
+3. 跑 `.claude/jstack/scripts/` 下的四个测试：`bash jstack-merge.test.sh`、`bash jstack-roadmap.test.sh`、`bash jstack-cleanup.test.sh`、`bash jstack-guard.test.sh`，确认四个脚本在这台机器上能用。
 
 哪一项跑不通就修；修不了的写清卡在哪，不报准备好了。
 

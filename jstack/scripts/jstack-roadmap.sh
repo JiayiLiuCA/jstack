@@ -9,6 +9,7 @@
 #
 # save 只在分支仍停在 --base 时才写入。别的会话先改过就拒绝，调用方重新 open，在新内容上重做改动。
 # 有 remote 时：save 先取 remote 上的分支（另一台机器的改动），存完推上去。推不上去不算失败，下次 save 一起推。
+# jstack.conf 写了 github_user 的项目只有这个 GitHub 账号能 save：先用 jstack-guard.sh user 核对，不是本人按 ERROR 退出。show 与 open 不核对。
 #
 # 最后一行输出与退出码：
 #   JSTACK_ROADMAP: VERSION <sha|none>   0   open 成功。none 表示还没有 roadmap
@@ -19,6 +20,7 @@
 # show 只打印文件内容；文件不存在时退出码 1（roadmap.md 不存在时打印空的总表）。
 set -euo pipefail
 
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 branch="jstack-roadmap"
 ref="refs/heads/$branch"
 finish() { echo "JSTACK_ROADMAP: $1"; exit "$2"; }
@@ -65,6 +67,11 @@ case "$cmd" in
     [ -n "$base" ] || die "缺 --base"
     [ -n "$msg" ] || die "缺 -m"
     dir="$(cd "$dir" && pwd)"
+
+    if ! who="$(bash "$here/jstack-guard.sh" user)"; then
+      printf '%s\n' "$who" | sed '$d'
+      die "当前账号不能改 roadmap（$(printf '%s\n' "$who" | tail -n1)）"
+    fi
 
     common="$(git rev-parse --path-format=absolute --git-common-dir)"
     exec 9>"$common/jstack-roadmap.lock"

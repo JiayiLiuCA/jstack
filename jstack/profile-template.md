@@ -52,11 +52,12 @@
 要盖过通用表的行才写，格式同 `.claude/jstack/models.md`。
 ~~~
 
-`.claude/jstack.conf`（各脚本读，每行 `key=value`，不加引号。`keep_days` 是做完的需求在本机留几天，可以不写，缺省 7）：
+`.claude/jstack.conf`（各脚本读，每行 `key=value`，不加引号。`keep_days` 是做完的需求在本机留几天，可以不写，缺省 7。`github_user` 只在仓库有别人能推、而 jstack 只给用户本人用时才写，值是用户的 GitHub 账号，要求本机装好并登录 `gh`）：
 
 ~~~
 check=<完整检查命令>
 main=main
 remote=origin
 keep_days=7
+github_user=<GitHub 账号>
 ~~~

@@ -129,6 +129,23 @@ eq "退出码 0" "$rc" 0
 out="$( flock -n "$tmp/t9/root/.git/jstack-merge.lock" echo free 2>&1 )"
 eq "后台进程还在，锁已放开" "$out" free
 
+echo "10 只给一个人用的项目：不是本人不合并"
+mkdir -p "$tmp/bin"
+printf '#!/usr/bin/env bash\n[ -n "${FAKE_GH_LOGIN-}" ] || exit 1\necho "$FAKE_GH_LOGIN"\n' > "$tmp/bin/gh"
+chmod +x "$tmp/bin/gh"
+setup t10 remote; block t10 blk a.txt changed
+mkdir -p "$tmp/t10/blk/.claude" && printf 'check=true\ngithub_user=Alice\n' > "$tmp/t10/blk/.claude/jstack.conf"
+( cd "$tmp/t10/blk" && g add . && g commit -qm conf )
+out="$(PATH="$tmp/bin:$PATH" FAKE_GH_LOGIN=bob run t10 blk --label x)"; rc=$?
+eq "别人：退出码 2" "$rc" 2
+has "报告 ERROR 与当前账号" "$out" "JSTACK_MERGE: ERROR 当前账号不能合并（JSTACK_GUARD: DENIED bob）"
+has "带上给对方看的话" "$out" "只给 Alice 用"
+eq "remote main 没变" "$(main_of t10 show main:a.txt)" base
+eq "没有去拿锁" "$( [ -e "$tmp/t10/root/.git/jstack-merge.lock" ] && echo 有 || echo 无 )" 无
+out="$(PATH="$tmp/bin:$PATH" FAKE_GH_LOGIN=alice run t10 blk --label x)"; rc=$?
+eq "本人：退出码 0" "$rc" 0
+has "报告 MERGED" "$out" "JSTACK_MERGE: MERGED"
+
 echo
 echo "通过 $pass，失败 $fail"
 [ "$fail" = 0 ]

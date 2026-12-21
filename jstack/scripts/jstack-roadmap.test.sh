@@ -162,6 +162,26 @@ run t11 root open "$tmp/t11/e2" >/dev/null
 eq "带空格和中文的文件名取回来一致" "$(cat "$tmp/t11/e2/items/7/样稿 A.html")" "<!doctype html><p>样稿 A</p>"
 eq "二进制文件取回来一致" "$(cmp -s "$tmp/t11/e1/items/7/design.png" "$tmp/t11/e2/items/7/design.png" && echo 一致 || echo 不一致)" 一致
 
+echo "12 只给一个人用的项目：不是本人不能 save，能 show 和 open"
+mkdir -p "$tmp/bin"
+printf '#!/usr/bin/env bash\n[ -n "${FAKE_GH_LOGIN-}" ] || exit 1\necho "$FAKE_GH_LOGIN"\n' > "$tmp/bin/gh"
+chmod +x "$tmp/bin/gh"
+setup t12 remote
+mkdir -p "$tmp/t12/root/.claude" && printf 'github_user=Alice\n' > "$tmp/t12/root/.claude/jstack.conf"
+run t12 root open "$tmp/t12/e1" >/dev/null; echo "- #1 本人记的" >> "$tmp/t12/e1/roadmap.md"
+out="$(PATH="$tmp/bin:$PATH" FAKE_GH_LOGIN=alice run t12 root save "$tmp/t12/e1" --base none -m "本人")"
+has "本人能存" "$out" "JSTACK_ROADMAP: SAVED"
+v1="$(ver "$out")"
+out="$(PATH="$tmp/bin:$PATH" FAKE_GH_LOGIN=bob run t12 root open "$tmp/t12/e2")"; rc=$?
+eq "别人能 open" "$rc" 0
+has "别人能 show" "$(PATH="$tmp/bin:$PATH" FAKE_GH_LOGIN=bob run t12 root show)" "#1 本人记的"
+echo "- #2 别人记的" >> "$tmp/t12/e2/roadmap.md"
+out="$(PATH="$tmp/bin:$PATH" FAKE_GH_LOGIN=bob run t12 root save "$tmp/t12/e2" --base "$v1" -m "别人")"; rc=$?
+eq "别人 save：退出码 2" "$rc" 2
+has "报告 ERROR 与当前账号" "$out" "JSTACK_ROADMAP: ERROR 当前账号不能改 roadmap（JSTACK_GUARD: DENIED bob）"
+eq "分支没变" "$(git -C "$tmp/t12/root" rev-parse jstack-roadmap)" "$v1"
+eq "remote 上也没变" "$(git -C "$tmp/t12/remote.git" rev-parse jstack-roadmap)" "$v1"
+
 echo
 echo "通过 $pass，失败 $fail"
 [ "$fail" = 0 ]
