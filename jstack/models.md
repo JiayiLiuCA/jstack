@@ -5,9 +5,9 @@
 | 角色 | provider | 模型 | 档位 |
 |---|---|---|---|
 | planner | Claude | Claude Fable 5.2（`claude-fable-5-2`） | `xhigh` |
-| owner | Claude | Claude Opus 5.5（`claude-opus-5-5`） | `high` |
-| builder | Claude | Claude Opus 5.5 | `high` |
-| verifier | Claude | Claude Opus 5.5 | `xhigh` |
+| owner | Claude | Claude Opus 5.6（`claude-opus-5-6`） | `high` |
+| builder | Claude | Claude Opus 5.6 | `high` |
+| verifier | Claude | Claude Opus 5.6 | `xhigh` |
 
 - planner 是用户自己开的会话，模型由用户开会话时选，这一行是建议。只有一块的需求由 planner 自己当 owner，不另换模型。
 - 某个项目要用不同的设置：写在那个项目的 `.claude/jstack-profile.md`「模型与档位」一节，那里写了的行盖过这里。
